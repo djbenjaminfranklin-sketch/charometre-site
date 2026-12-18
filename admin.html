@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Charomètre</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0C0A0F;color:#F7F1F5;font:15px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:26px 18px 80px}
+h1{font:900 30px/1 Impact,'Arial Black',sans-serif;text-transform:uppercase;margin:0}
+h1 span{color:#FF4FA3} h2{font-size:18px;margin:28px 0 10px}
+a,button.lien{color:#FF4FA3;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.barre{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px}
+.onglets,.periode{display:flex;gap:6px;flex-wrap:wrap}
+.onglets button,.periode button,.btn{background:#18131D;color:#F7F1F5;border:1px solid #2c2433;border-radius:999px;padding:7px 14px;font:600 14px system-ui;cursor:pointer}
+.onglets button.on,.periode button.on{background:#FF4FA3;border-color:#FF4FA3;color:#140E16}
+.btn.rouge{border-color:#FF3B5C;color:#FF3B5C} .btn.plein{background:#FF4FA3;color:#140E16;border-color:#FF4FA3}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tuile{background:#18131D;border:1px solid #2c2433;border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.tuile:hover,.tuile.on{border-color:#FF4FA3}
+.tuile b{display:block;font:900 30px/1.1 Impact,'Arial Black',sans-serif}
+.tuile small{color:#B4A6B2}
+.carte{background:#18131D;border:1px solid #2c2433;border-radius:16px;padding:16px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:#B4A6B2;text-align:left;font-weight:600;cursor:pointer;white-space:nowrap;padding:8px 6px;border-bottom:1px solid #2c2433}
+td{padding:8px 6px;border-bottom:1px solid #221b28;vertical-align:top}
+tr.clic{cursor:pointer} tr.clic:hover td{background:#211a27}
+.texte{white-space:pre-wrap;max-width:460px}
+.doux{color:#B4A6B2;font-size:13px} .rouge{color:#FF3B5C} .vert{color:#5BE39A}
+input,textarea{background:#0C0A0F;color:#F7F1F5;border:1px solid #2c2433;border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+.ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ligne input{width:auto;flex:1;min-width:160px}
+svg text{fill:#B4A6B2;font-size:10px}
+#connexion{max-width:360px;margin:12vh auto}
+#connexion input{margin:6px 0}
+.pastille{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;background:#241D2B}
+.pastille.rose{background:#FF4FA3;color:#140E16}
+#voile{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 14px}
+#voile .carte{max-width:760px;width:100%}
+</style></head><body>
+
+<div id="connexion" hidden>
+  <h1>CHARO<span>MÈTRE</span> · admin</h1>
+  <p class="doux">Réservé à l'équipe.</p>
+  <input id="email" type="email" placeholder="E-mail" autocomplete="username">
+  <input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <button class="btn plein" id="entrer" style="margin-top:8px;width:100%">Se connecter</button>
+  <p id="erreur" class="rouge"></p>
+</div>
+
+<main id="app" hidden>
+  <div class="barre">
+    <h1>CHARO<span>MÈTRE</span> · admin</h1>
+    <div class="ligne"><span class="doux" id="qui"></span><button class="btn" id="sortir">Déconnexion</button></div>
+  </div>
+  <div class="barre">
+    <div class="onglets" id="onglets">
+      <button data-o="stats" class="on">Statistiques</button>
+      <button data-o="moderation">Modération</button>
+      <button data-o="defis">Défis du jour</button>
+    </div>
+    <div class="periode" id="periode">
+      <button data-j="1">24 h</button><button data-j="7" class="on">7 j</button><button data-j="30">30 j</button><button data-j="90">90 j</button><button data-j="">Tout</button>
+    </div>
+  </div>
+
+  <section id="v-stats">
+    <div class="tuiles" id="tuiles"></div>
+    <div class="carte" id="detail" hidden>
+      <div class="barre" style="margin:0"><h2 id="d-titre" style="margin:0"></h2>
+        <div class="ligne"><input id="d-cherche" placeholder="Rechercher…"><button class="btn" id="d-csv">Exporter CSV</button></div></div>
+      <div id="d-courbe"></div>
+      <div id="d-table" style="overflow:auto"></div>
+    </div>
+  </section>
+
+  <section id="v-moderation" hidden>
+    <h2>Signalés</h2><div class="carte" id="m-signales"></div>
+    <h2>Derniers contenus publiés</h2><div class="carte" id="m-recents"></div>
+  </section>
+
+  <section id="v-defis" hidden>
+    <h2>Nouveau défi</h2>
+    <div class="carte">
+      <p class="doux">Les messages du charo, un par ligne (6 maximum). Laisse la date vide pour le lancer tout de suite.</p>
+      <textarea id="nd-messages" rows="4" placeholder="t'es réveillée ?&#10;jsp pk mais jpense à toi"></textarea>
+      <div class="ligne" style="margin-top:8px"><input id="nd-debut" type="datetime-local" style="flex:0 1 240px"><button class="btn plein" id="nd-ok">Programmer</button></div>
+    </div>
+    <h2>Tous les défis</h2><div class="carte" id="d-defis"></div>
+  </section>
+</main>
+
+<div id="voile"><div class="carte" id="fiche"></div></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const sb = createClient('https://kvprfzmhgbuocsfkdkjf.supabase.co', 'sb_publishable_VScTZvzoPWFvzmTUKoY3oQ_dvrBPHYn', { auth: { persistSession: true, storageKey: 'charo-admin' } });
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const date = (d) => d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+const court = (id) => id ? String(id).slice(0, 8) : '—';
+let jours = 7, ouverte = null, lignes = [], tri = { cle: 'date', sens: -1 };
+
+async function rpc(nom, args) {
+  const { data, error } = await sb.rpc(nom, args);
+  if (error) { alerte(error.message); throw error; }
+  return data;
+}
+function alerte(t) { const e = $('#erreur'); if (!$('#app').hidden) window.alert(t); else e.textContent = t; }
+
+// ── connexion
+async function demarrer() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('#connexion').hidden = false; $('#app').hidden = true; return; }
+  const ok = await sb.rpc('est_admin');
+  if (!ok.data) { await sb.auth.signOut(); $('#connexion').hidden = false; $('#erreur').textContent = "Ce compte n'est pas admin."; return; }
+  $('#qui').textContent = session.user.email;
+  $('#connexion').hidden = true; $('#app').hidden = false;
+  chargerStats();
+}
+$('#entrer').onclick = async () => {
+  $('#erreur').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#mdp').value });
+  if (error) { $('#erreur').textContent = 'E-mail ou mot de passe incorrect.'; return; }
+  demarrer();
+};
+$('#mdp').onkeydown = (e) => { if (e.key === 'Enter') $('#entrer').click(); };
+$('#sortir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// ── onglets et période
+$('#onglets').onclick = (e) => {
+  const o = e.target.dataset.o; if (!o) return;
+  document.querySelectorAll('#onglets button').forEach((b) => b.classList.toggle('on', b === e.target));
+  for (const v of ['stats', 'moderation', 'defis']) $('#v-' + v).hidden = v !== o;
+  $('#periode').style.visibility = o === 'stats' ? 'visible' : 'hidden';
+  if (o === 'stats') chargerStats(); if (o === 'moderation') chargerModeration(); if (o === 'defis') chargerDefis();
+};
+$('#periode').onclick = (e) => {
+  if (!('j' in e.target.dataset)) return;
+  jours = e.target.dataset.j === '' ? null : Number(e.target.dataset.j);
+  document.querySelectorAll('#periode button').forEach((b) => b.classList.toggle('on', b === e.target));
+  chargerStats();
+};
+
+// ── statistiques : chaque tuile ouvre sa liste
+const TUILES = [
+  ['inscrits', 'Inscriptions', 'sur la période'],
+  ['actives', 'Utilisatrices actives', 'ont fait une analyse'],
+  ['abonnees', 'Abonnées', 'en ce moment'],
+  ['charo', 'Analyses Charomètre', 'sur la période'],
+  ['decode', 'Décodages', 'sur la période'],
+  ['achats', 'Achats', 'abonnements + packs'],
+  ['ventes_usd', 'Ventes', 'brut, en $ (RevenueCat)'],
+  ['publications', 'Publications commu', 'sur la période'],
+  ['repliques', 'Répliques au clash', 'sur la période'],
+  ['signales', 'Signalés', 'à regarder'],
+];
+async function chargerStats() {
+  const s = await rpc('admin_stats', { p_jours: jours });
+  $('#tuiles').innerHTML = TUILES.map(([k, t, sous]) =>
+    `<button class="tuile${ouverte === k ? ' on' : ''}" data-k="${k}"><small>${t}</small><b>${k === 'ventes_usd' ? Number(s[k]).toLocaleString('fr-FR') + ' $' : s[k]}</b><small>${sous}</small></button>`).join('')
+    + `<div class="tuile" style="cursor:default"><small>Comptes au total</small><b>${s.total_comptes}</b><small>depuis le début</small></div>`;
+  document.querySelectorAll('.tuile[data-k]').forEach((b) => b.onclick = () => ouvrir(b.dataset.k));
+  if (ouverte) ouvrir(ouverte);
+}
+async function ouvrir(k) {
+  if (k === 'signales') { $('#onglets [data-o=moderation]').click(); return; }
+  ouverte = k;
+  document.querySelectorAll('.tuile').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  $('#detail').hidden = false;
+  $('#d-titre').textContent = TUILES.find((t) => t[0] === k)[1];
+  const r = await rpc('admin_liste', { p_quoi: k, p_jours: jours, p_recherche: $('#d-cherche').value || null });
+  lignes = r.lignes; courbe(r.jours, k === 'ventes_usd' || k === 'achats' ? ' $' : ''); table();
+}
+let attente; $('#d-cherche').oninput = () => { clearTimeout(attente); attente = setTimeout(() => ouverte && ouvrir(ouverte), 300); };
+
+function courbe(js, unite) {
+  if (!js?.length) { $('#d-courbe').innerHTML = ''; return; }
+  const W = 1000, H = 140, max = Math.max(1, ...js.map((j) => Number(j.n))), w = W / js.length;
+  const barres = js.map((j, i) => {
+    const h = (Number(j.n) / max) * (H - 24);
+    return `<rect x="${i * w + 1}" y="${H - 16 - h}" width="${Math.max(1, w - 2)}" height="${h}" rx="2" fill="#FF4FA3"><title>${new Date(j.jour).toLocaleDateString('fr-FR')} : ${j.n}${unite}</title></rect>`;
+  }).join('');
+  const pas = Math.ceil(js.length / 10);
+  const etiquettes = js.map((j, i) => i % pas ? '' : `<text x="${i * w + w / 2}" y="${H - 2}" text-anchor="middle">${new Date(j.jour).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })}</text>`).join('');
+  $('#d-courbe').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin:10px 0"><text x="0" y="10">max ${max}${unite}</text>${barres}${etiquettes}</svg>`;
+}
+
+const COLONNES = {
+  compte: [['date', 'Inscrite le', date], ['id', 'Compte', court], ['pseudo', 'Pseudo'], ['abonne_jusqua', 'Abonnée jusqu’au', date], ['credits', 'Crédits'], ['analyses', 'Analyses'], ['publications', 'Contenus']],
+  analyse: [['date', 'Date', date], ['mode', 'Type', (m) => m === 'charo' ? 'Charomètre' : 'Décode'], ['credit', 'Payée avec un crédit', (c) => c ? 'oui' : ''], ['user_id', 'Compte', court]],
+  achat: [['date', 'Date', date], ['type', 'Évènement'], ['produit', 'Produit'], ['prix', 'Prix $'], ['prix_local', 'Prix payé', (v, l) => v == null ? '' : v + ' ' + (l.devise ?? '')], ['store', 'Store'], ['test', 'Test', (t) => t ? 'test' : ''], ['user_id', 'Compte', court]],
+  contenu: [['date', 'Date', date], ['texte', 'Texte', (t) => `<div class="texte">${esc(t)}</div>`], ['votes', 'Votes'], ['likes', 'Likes'], ['signalements', 'Signalements'], ['masquee', 'État', (m) => m ? '<span class="rouge">masqué</span>' : 'visible'], ['user_id', 'Compte', court]],
+};
+const genre = () => ({ inscrits: 'compte', abonnees: 'compte', actives: 'analyse', charo: 'analyse', decode: 'analyse', achats: 'achat', ventes_usd: 'achat', publications: 'contenu', repliques: 'contenu' })[ouverte];
+function table() {
+  const cols = COLONNES[genre()].filter(([c]) => lignes.some((l) => l[c] !== undefined));
+  const tries = [...lignes].sort((a, b) => (a[tri.cle] > b[tri.cle] ? 1 : a[tri.cle] < b[tri.cle] ? -1 : 0) * tri.sens);
+  $('#d-table').innerHTML = `<p class="doux">${lignes.length} ligne${lignes.length > 1 ? 's' : ''}${lignes.length >= 500 ? ' (les 500 plus récentes)' : ''} · clique une ligne pour ouvrir le compte</p>
+    <table><tr>${cols.map(([c, t]) => `<th data-c="${c}">${t}${tri.cle === c ? (tri.sens > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>
+    ${tries.map((l) => `<tr class="clic" data-u="${l.user_id ?? l.id}">${cols.map(([c, , f]) => `<td>${f ? f(l[c], l) : esc(l[c])}</td>`).join('')}</tr>`).join('')}</table>`;
+  document.querySelectorAll('#d-table th').forEach((th) => th.onclick = () => { tri = { cle: th.dataset.c, sens: tri.cle === th.dataset.c ? -tri.sens : -1 }; table(); });
+  document.querySelectorAll('#d-table tr.clic').forEach((tr) => tr.onclick = () => tr.dataset.u && ficheCompte(tr.dataset.u));
+}
+$('#d-csv').onclick = () => {
+  if (!lignes.length) return;
+  const cles = Object.keys(lignes[0]);
+  const csv = [cles.join(';'), ...lignes.map((l) => cles.map((c) => `"${String(l[c] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `charometre-${ouverte}.csv`; a.click();
+};
+
+// ── fiche d'un compte (modifiable)
+async function ficheCompte(uid) {
+  const c = await rpc('admin_compte', { p_user: uid });
+  if (!c) { window.alert('Compte introuvable (effacé ?)'); return; }
+  const abo = c.abonne_jusqua && new Date(c.abonne_jusqua) > new Date();
+  $('#fiche').innerHTML = `<div class="barre" style="margin:0"><h2 style="margin:0">Compte ${court(c.id)} ${c.admin ? '<span class="pastille rose">admin</span>' : ''}</h2><button class="btn" id="f-fermer">Fermer</button></div>
+    <p class="doux">${esc(c.id)}<br>Inscrite le ${date(c.date)} · pseudo : ${esc(c.pseudo ?? '—')} · ${c.signalements_recus} signalement(s) reçu(s)</p>
+    <p>${abo ? `<span class="vert">Abonnée</span> jusqu’au ${date(c.abonne_jusqua)}` : 'Pas abonnée'} · <b>${c.credits}</b> crédit(s)</p>
+    <div class="ligne"><input id="f-credits" type="number" min="0" value="${c.credits}" style="flex:0 0 110px"><button class="btn" id="f-ok-credits">Fixer les crédits</button>
+      <button class="btn" id="f-mois">Offrir 1 mois</button><button class="btn" id="f-stop">Arrêter l’abonnement</button>
+      ${c.admin ? '' : '<button class="btn rouge" id="f-bannir">Bannir (supprime le compte)</button>'}</div>
+    <h2>Analyses (${c.analyses.length})</h2>
+    <table>${c.analyses.slice(0, 30).map((a) => `<tr><td>${date(a.date)}</td><td>${a.mode === 'charo' ? 'Charomètre' : 'Décode'}</td><td>${a.credit ? 'crédit' : ''}</td></tr>`).join('') || '<tr><td class="doux">Aucune</td></tr>'}</table>
+    <h2>Achats (${c.achats.length})</h2>
+    <table>${c.achats.map((a) => `<tr><td>${date(a.date)}</td><td>${esc(a.type)}</td><td>${esc(a.produit)}</td><td>${a.prix ?? ''} $</td><td>${a.test ? 'test' : ''}</td></tr>`).join('') || '<tr><td class="doux">Aucun</td></tr>'}</table>
+    <h2>Contenus publiés (${c.contenus.length})</h2>
+    ${listeContenus(c.contenus, () => ficheCompte(uid))}`;
+  $('#voile').style.display = 'flex';
+  $('#f-fermer').onclick = fermer;
+  $('#f-ok-credits').onclick = async () => { await rpc('admin_modifier_compte', { p_user: uid, p_credits: Number($('#f-credits').value) }); ficheCompte(uid); };
+  $('#f-mois').onclick = async () => {
+    const base = abo ? new Date(c.abonne_jusqua) : new Date(); base.setMonth(base.getMonth() + 1);
+    await rpc('admin_modifier_compte', { p_user: uid, p_abonne_jusqua: base.toISOString() }); ficheCompte(uid);
+  };
+  $('#f-stop').onclick = async () => { await rpc('admin_modifier_compte', { p_user: uid, p_abonne_jusqua: new Date().toISOString() }); ficheCompte(uid); };
+  const b = $('#f-bannir');
+  if (b) b.onclick = async () => { if (!confirm('Supprimer ce compte et tout ce qu’il a publié ?')) return; await rpc('admin_bannir', { p_user: uid }); fermer(); };
+  brancherActions(() => ficheCompte(uid));
+}
+function fermer() { $('#voile').style.display = 'none'; chargerStats(); }
+$('#voile').onclick = (e) => { if (e.target.id === 'voile') fermer(); };
+
+// ── modération
+function listeContenus(liste, apres) {
+  if (!liste.length) return '<p class="doux">Rien.</p>';
+  return `<table>${liste.map((x) => `<tr>
+    <td class="doux" style="white-space:nowrap">${date(x.date ?? x.cree_le)}<br>${x.cible === 'publication' ? 'Commu' : 'Clash'}${x.nb ? `<br><span class="rouge">${x.nb} signalement(s)</span>` : ''}</td>
+    <td><div class="texte">${esc(x.texte)}</div>${x.auteur ? `<button class="lien doux" data-fiche="${x.auteur}">compte ${court(x.auteur)}</button>` : ''}</td>
+    <td style="white-space:nowrap">${x.masquee ? '<span class="rouge">masqué</span>' : '<span class="vert">visible</span>'}<br>
+      <button class="lien" data-act="${x.masquee ? 'afficher' : 'masquer'}" data-c="${x.cible}" data-id="${x.id}">${x.masquee ? 'Remettre' : 'Masquer'}</button> ·
+      <button class="lien rouge" data-act="supprimer" data-c="${x.cible}" data-id="${x.id}">Supprimer</button></td></tr>`).join('')}</table>`;
+}
+let rafraichir = () => {};
+function brancherActions(apres) {
+  rafraichir = apres;
+  document.querySelectorAll('[data-act]').forEach((b) => b.onclick = async () => {
+    if (b.dataset.act === 'supprimer' && !confirm('Supprimer définitivement ?')) return;
+    await rpc('admin_moderer', { p_cible: b.dataset.c, p_id: Number(b.dataset.id), p_action: b.dataset.act }); rafraichir();
+  });
+  document.querySelectorAll('[data-fiche]').forEach((b) => b.onclick = () => ficheCompte(b.dataset.fiche));
+}
+async function chargerModeration() {
+  const [s, r] = await Promise.all([rpc('admin_signales'), rpc('admin_recents')]);
+  $('#m-signales').innerHTML = listeContenus(s);
+  $('#m-recents').innerHTML = listeContenus(r);
+  brancherActions(chargerModeration);
+}
+
+// ── défis
+async function chargerDefis() {
+  const d = await rpc('admin_defis');
+  $('#d-defis').innerHTML = d.length ? `<table>${d.map((x) => `<tr>
+    <td style="white-space:nowrap">${date(x.debut)}<br>${x.en_cours ? '<span class="pastille rose">en cours</span>' : x.a_venir ? '<span class="pastille">programmé</span>' : '<span class="doux">passé</span>'}</td>
+    <td><div class="texte">${esc(x.messages.join('\n'))}</div></td><td>${x.repliques} réplique(s)</td>
+    <td><button class="lien rouge" data-sup="${x.id}">Supprimer</button></td></tr>`).join('')}</table>` : '<p class="doux">Aucun défi.</p>';
+  document.querySelectorAll('[data-sup]').forEach((b) => b.onclick = async () => {
+    if (!confirm('Supprimer ce défi et ses répliques ?')) return;
+    await rpc('admin_supprimer_defi', { p_id: Number(b.dataset.sup) }); chargerDefis();
+  });
+}
+$('#nd-ok').onclick = async () => {
+  const messages = $('#nd-messages').value.split('\n').map((m) => m.trim()).filter(Boolean);
+  if (!messages.length) return window.alert('Écris au moins un message.');
+  const v = $('#nd-debut').value;
+  await rpc('admin_nouveau_defi', { p_messages: messages, p_debut: v ? new Date(v).toISOString() : null });
+  $('#nd-messages').value = ''; $('#nd-debut').value = ''; chargerDefis();
+};
+
+demarrer();
+</script>
+</body></html>
