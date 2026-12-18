@@ -1,26 +1,84 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Charomètre</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Charomètre : envoie la capture, on te dit s’il est charo.">
-<style>
-body{margin:0;background:#0C0A0F;color:#F7F1F5;font:16px/1.6 -apple-system,system-ui,sans-serif}
-main{max-width:680px;margin:0 auto;padding:40px 22px 70px}
-h1{font:900 44px/1 Impact,'Arial Black',sans-serif;text-transform:uppercase;margin:0 0 8px}
-h1 span{color:#FF4FA3} h2{font-size:18px;margin:30px 0 6px} p{color:#C9BCC6;margin:0 0 10px}
-a{color:#FF4FA3} .etapes{padding-left:22px;color:#C9BCC6} .etapes li{margin:0 0 12px} b{color:#F7F1F5} .doux{font-size:13px} footer{margin-top:40px;font-size:13px;color:#8d8190}
-</style></head><body><main><h1><img src="/logo.svg" alt="Charomètre" style="width:100%;max-width:520px;height:auto;display:block"></h1><p>Il t’a écrit quoi ? Envoie la capture, on te dit s’il est charo. Et on te donne la réplique.</p>
-<p class="doux">Bientôt sur l’App Store et Google Play.</p>
-<h2 id="comment-ca-marche" style="font-size:26px;margin-top:44px">Comment ça marche</h2>
-<ol class="etapes">
-<li><b>Fais une capture</b> de la conversation : ses messages, bien lisibles. Floute son nom si tu veux, l’appli le masque de toute façon.</li>
-<li><b>Envoie-la au Charomètre.</b> En quelques secondes : son score de charo en %, ses red flags, et le niveau (bg tranquille, lourd, charo confirmé ou légendaire).</li>
-<li><b>Choisis ta réplique.</b> Trois répliques prêtes à envoyer, dans le ton que tu veux. Une autre ? Un toucher.</li>
-<li><b>Partage ta story</b> sur Insta, ou publie-le (anonymisé) dans la commu pour que les autres votent.</li>
-</ol>
-<h2 style="font-size:20px">Et aussi</h2>
-<p><b>Décode son message</b> : tu colles un message ambigu, l’appli t’explique ce qu’il veut dire vraiment, les points flous, et te propose quoi répondre.</p>
-<p><b>Le clash du jour</b> : une phrase de charo, tout le monde répond, les meilleures répliques montent au top.</p>
-<h2 style="font-size:20px">Gratuit ou pas ?</h2>
-<p>2 analyses Charomètre et 1 décodage offerts. Ensuite, l’abonnement : Charomètre en illimité et 10 décodages par semaine, à 5 € par mois ou 39 € par an. Des packs de décodages existent en plus. La commu, les votes et le clash restent gratuits.</p>
-<p class="doux">Rien n’est gardé : la capture sert à l’analyse puis disparaît. <a href="/confidentialite">Tes données</a></p>
-<footer>© 2026 TailorApp (Benjamin Taieb, entrepreneur individuel), 11 rue Jacques Duchesne, 75019 Paris · <a href="/">Accueil</a> · <a href="/conditions">Conditions</a> · <a href="/confidentialite">Confidentialité</a> · <a href="mailto:contact@tailorapp.app">Contact</a></footer>
-</main></body></html>
+<title>Charomètre · Il t’a écrit quoi ?</title>
+<meta name="description" content="Charomètre : envoie la capture, on te dit s’il est charo. Et on te donne la réplique.">
+<meta property="og:title" content="Charomètre · Il t’a écrit quoi ?"><meta property="og:description" content="Charomètre : envoie la capture, on te dit s’il est charo. Et on te donne la réplique.">
+<meta property="og:image" content="https://charometre.com/img/verdict.webp"><meta property="og:url" content="https://charometre.com/">
+<meta name="theme-color" content="#0C0A0F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/anton.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header><div class="large barre">
+<a class="marque" href="/" aria-label="Charomètre, accueil"><img src="/img/lockup.svg" alt="Charomètre" width="154" height="40"></a>
+<input type="checkbox" id="menu" aria-hidden="true"><label class="burger" for="menu" aria-label="Menu"><span></span></label>
+<nav class="onglets" aria-label="Onglets"><a href="/" aria-current="page">Accueil</a><a href="/comment-ca-marche">Comment ça marche</a><a href="/fonctionnalites">Fonctionnalités</a><a href="/tarifs">Tarifs</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></nav>
+<a class="bouton petit" href="/#telecharger">Télécharger</a>
+</div></header>
+<main>
+<section class="haut halo"><div class="large deux">
+<div>
+<span class="etiquette">L’appli de Fatima Nine</span>
+<h1 class="titre">Il t’a écrit <em>quoi ?</em></h1>
+<p class="chapeau" style="margin-top:20px">Envoie la capture, on te dit s’il est charo. Et on te donne la réplique.</p>
+<div class="boutons" id="telecharger">
+<a class="store" href="/contact" aria-label="Bientôt sur l’App Store"><small>Bientôt sur l’</small><b>App Store</b></a>
+<a class="store" href="/contact" aria-label="Bientôt sur Google Play"><small>Bientôt sur</small><b>Google Play</b></a>
+</div>
+<p style="margin-top:16px;font-size:15px">2 analyses offertes · sans inscription · rien n’est gardé</p>
+</div>
+<div class="scene"><div class="telephone"><img src="/img/accueil.webp" alt="Écran d’accueil du Charomètre" width="390" height="774"></div><div class="telephone"><img src="/img/verdict.webp" alt="Verdict : charo à 92 %" width="390" height="774"></div></div>
+</div></section>
+
+<section class="serre"><div class="large">
+<h2 class="titre">Comment <em>ça marche</em></h2>
+<p class="chapeau" style="margin:12px 0 32px">Quatre étapes, quelques secondes.</p>
+<div class="quatre"><div class="carte"><div class="pastille p1">1</div><h3>Fais une capture</h3><p>Une capture de la conversation : ses messages, bien lisibles. Floute son nom si tu veux, l’appli le masque de toute façon.</p></div><div class="carte"><div class="pastille p2">2</div><h3>Envoie-la au Charomètre</h3><p>En quelques secondes : son score de charo en %, ses red flags, et le niveau. Bg tranquille, lourd, charo confirmé… ou légendaire.</p></div><div class="carte"><div class="pastille p3">3</div><h3>Choisis ta réplique</h3><p>Trois répliques prêtes à envoyer, dans le ton que tu veux, signées Fatima. Une autre ? Un toucher.</p></div><div class="carte"><div class="pastille p4">4</div><h3>Partage ta story</h3><p>Une carte prête pour ta story Insta. Ou publie-le, anonymisé, dans la commu : tout le monde vote.</p></div></div>
+<div class="boutons"><a class="bouton sombre" href="/comment-ca-marche">Voir en détail →</a></div>
+</div></section>
+
+<section><div class="large deux">
+<div class="scene" style="min-height:0"><div class="telephone"><img src="/img/decodage.webp" alt="Décodage d’un message" width="390" height="774"></div></div>
+<div>
+<h2 class="titre">Décode <em>son message</em></h2>
+<p class="chapeau" style="margin:16px 0">Tu colles un message ambigu. L’appli t’explique ce qu’il veut dire vraiment, ce qui reste flou, et te propose quoi répondre.</p>
+<p>Trois tons de réponse, un « Reformuler » pour une autre version, et un conseil : t’es pas obligée de répondre à chaud. S’il y a de la menace ou du contrôle, le 3919 s’affiche, même sans abonnement.</p>
+<div class="boutons"><a class="bouton" href="/fonctionnalites">Toutes les fonctionnalités</a></div>
+</div>
+</div></section>
+
+<section class="serre"><div class="large">
+<div class="trois">
+<div class="carte"><h3>Le clash du jour</h3><p>Une phrase de charo par jour, choisie par Fatima. Tout le monde répond, les meilleures montent.</p></div>
+<div class="carte"><h3>La commu vote</h3><p>Publie ton charo, anonymisé. Il est à quel niveau ? À vous de juger.</p></div>
+<div class="carte"><h3>Le charo de la semaine</h3><p>Le plus voté gagne sa place au top, et Fatima lit les gagnants en live.</p></div>
+</div>
+</div></section>
+
+<section><div class="large deux">
+<div>
+<h2 class="titre">Gratuit <em>ou pas ?</em></h2>
+<p class="chapeau" style="margin:16px 0">2 analyses Charomètre et 1 décodage offerts. Ensuite, l’abonnement : Charomètre en illimité et 10 décodages par semaine.</p>
+<p><b>5 € par mois</b> ou <b>39 € par an</b> (−35 %). La commu, les votes et le clash restent gratuits.</p>
+<div class="boutons"><a class="bouton" href="/tarifs">Voir les tarifs</a></div>
+</div>
+<div class="scene" style="min-height:0"><div class="telephone"><img src="/img/abonnement.webp" alt="L’abonnement" width="390" height="774"></div></div>
+</div></section>
+<section class="serre"><div class="large"><div class="bande">
+<h2 class="titre">Il t’a écrit quoi ?</h2>
+<p>Envoie la capture. 2 analyses offertes, sans inscription.</p>
+<div style="display:flex;justify-content:center"><div class="boutons" id="telecharger">
+<a class="store" href="/contact" aria-label="Bientôt sur l’App Store"><small>Bientôt sur l’</small><b>App Store</b></a>
+<a class="store" href="/contact" aria-label="Bientôt sur Google Play"><small>Bientôt sur</small><b>Google Play</b></a>
+</div></div>
+</div></div></section></main>
+<footer><div class="large">
+<div class="pied">
+<div><img src="/img/lockup.svg" alt="Charomètre" width="138" height="36"><p>Envoie la capture, on te dit s’il est charo. Et on te donne la réplique.</p></div>
+<div><h4>L’appli</h4><a href="/comment-ca-marche">Comment ça marche</a><a href="/fonctionnalites">Fonctionnalités</a><a href="/tarifs">Tarifs</a></div>
+<div><h4>Aide</h4><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="mailto:contact@tailorapp.app">Nous écrire</a></div>
+<div><h4>Légal</h4><a href="/conditions">Conditions</a><a href="/confidentialite">Confidentialité</a><a href="/conditions#mentions">Mentions légales</a></div>
+</div>
+<p class="mentions">© 2026 TailorApp (Benjamin Taieb, entrepreneur individuel), 11 rue Jacques Duchesne, 75019 Paris. App Store est une marque d’Apple Inc. Google Play est une marque de Google LLC.</p>
+</div></footer>
+</body></html>
